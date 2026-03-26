@@ -20,11 +20,14 @@ def parse_kitty_conf(file_path):
             if not line or line.startswith('#'):
                 continue
             
-            # Match foreground/background
-            if line.startswith('foreground'):
-                colors['fg'] = hex_to_rgb(line.split()[-1])
-            elif line.startswith('background'):
-                colors['bg'] = hex_to_rgb(line.split()[-1])
+            # Match foreground/background (exact key, not prefixes like background_opacity)
+            parts = line.split()
+            if len(parts) < 2:
+                continue
+            if parts[0] == 'foreground':
+                colors['fg'] = hex_to_rgb(parts[-1])
+            elif parts[0] == 'background':
+                colors['bg'] = hex_to_rgb(parts[-1])
             # Match color0-color15
             elif match := re.match(r'color(\d+)\s+#?([0-9A-Fa-f]{6})', line):
                 num = int(match.group(1))
